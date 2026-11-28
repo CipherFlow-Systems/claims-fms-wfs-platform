@@ -11,106 +11,11 @@ app.get('/health', (_req, res) => {
 });
 
 app.get('/', (_req, res) => {
-  res.type('html').send(`<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <title>AXA UK Claims FMS/WFS Platform</title>
-    <style>
-      body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
-      section { border: 1px solid #ccc; padding: 1rem; margin-bottom: 1rem; border-radius: 6px; }
-      label { display: block; margin-top: 0.5rem; font-weight: 600; }
-      input, select, button { padding: 0.4rem; margin-top: 0.25rem; width: 100%%; max-width: 400px; display: block; }
-      button { margin-top: 0.75rem; background: #00008f; color: white; border: none; cursor: pointer; font-weight: bold; }
-      pre { background: #f4f4f4; padding: 1rem; overflow-x: auto; }
-    </style>
-  </head>
-  <body>
-    <main>
-      <h1>AXA UK Claims FMS/WFS Platform</h1>
-      <section>
-        <h2>1. FNOL Intake</h2>
-        <form id="fnol-form" data-testid="fnol-form">
-          <label>Policy Number <input name="policyNumber" data-testid="fnol-policy" placeholder="AXA-UK-991001" required /></label>
-          <label>Claimant Name <input name="claimantName" data-testid="fnol-claimant" placeholder="Jane Doe" required /></label>
-          <label>Incident Summary <input name="incidentSummary" data-testid="fnol-summary" placeholder="Windscreen damage on M25" required /></label>
-          <button type="submit" data-testid="fnol-submit">Submit FNOL</button>
-        </form>
-      </section>
-      <section>
-        <h2>2. WFS Queue Routing</h2>
-        <form id="wfs-form" data-testid="wfs-form">
-          <label>Claim ID <input name="claimId" data-testid="wfs-claim-id" placeholder="CLM-1001" required /></label>
-          <label>Target Queue <input name="assignedQueue" data-testid="wfs-queue" placeholder="UK-MOTOR-WFS-02" required /></label>
-          <button type="submit" data-testid="wfs-submit">Route Claim</button>
-        </form>
-      </section>
-      <section>
-        <h2>3. FMS Financial Reserve & Settlement</h2>
-        <form id="fms-form" data-testid="fms-form">
-          <label>Claim ID <input name="claimId" data-testid="fms-claim-id" placeholder="CLM-1001" required /></label>
-          <label>Reserve Amount (GBP) <input name="reserveAmountGbp" type="number" data-testid="fms-amount" placeholder="2500" required /></label>
-          <label><input name="settle" type="checkbox" data-testid="fms-settle" style="width:auto;display:inline;" /> Mark as Settled</label>
-          <button type="submit" data-testid="fms-submit">Update FMS Reserve</button>
-        </form>
-      </section>
-      <section>
-        <h2>Live Claims Ledger</h2>
-        <pre id="claims-output" data-testid="claims-output">Loading claims...</pre>
-      </section>
-    </main>
-    <script>
-      async function refreshClaims() {
-        const r = await fetch('/api/claims');
-        const data = await r.json();
-        document.getElementById('claims-output').textContent = JSON.stringify(data, null, 2);
-      }
-      document.getElementById('fnol-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        await fetch('/api/claims/fnol', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(Object.fromEntries(fd))
-        });
-        e.target.reset();
-        await refreshClaims();
-      });
-      document.getElementById('wfs-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        const id = fd.get('claimId');
-        await fetch(`/api/claims/${id}/wfs/route`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ assignedQueue: fd.get('assignedQueue') })
-        });
-        e.target.reset();
-        await refreshClaims();
-      });
-      document.getElementById('fms-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        const id = fd.get('claimId');
-        await fetch(`/api/claims/${id}/fms/reserve`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            reserveAmountGbp: Number(fd.get('reserveAmountGbp')),
-            settle: fd.get('settle') === 'on'
-          })
-        });
-        e.target.reset();
-        await refreshClaims();
-      });
-      refreshClaims();
-    </script>
-  </body>
-</html>`);
+  res.type('html').send("<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <title>AXA UK Claims FMS/WFS Platform</title>\n    <style>\n      body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; }\n      section { border: 1px solid #ccc; padding: 1rem; margin-bottom: 1rem; border-radius: 6px; }\n      label { display: block; margin-top: 0.5rem; font-weight: 600; }\n      input, button { padding: 0.4rem; margin-top: 0.25rem; width: 100%%; max-width: 400px; display: block; }\n      button { margin-top: 0.75rem; background: #00008f; color: white; border: none; cursor: pointer; font-weight: bold; }\n      pre { background: #f4f4f4; padding: 1rem; overflow-x: auto; }\n    </style>\n  </head>\n  <body>\n    <main>\n      <h1>AXA UK Claims FMS/WFS Platform</h1>\n      <section>\n        <h2>1. FNOL Intake</h2>\n        <form id=\"fnol-form\" data-testid=\"fnol-form\">\n          <label>Policy Number <input name=\"policyNumber\" data-testid=\"fnol-policy\" placeholder=\"AXA-UK-991001\" required /></label>\n          <label>Claimant Name <input name=\"claimantName\" data-testid=\"fnol-claimant\" placeholder=\"Jane Doe\" required /></label>\n          <label>Incident Summary <input name=\"incidentSummary\" data-testid=\"fnol-summary\" placeholder=\"Windscreen damage on M25\" required /></label>\n          <button type=\"submit\" data-testid=\"fnol-submit\">Submit FNOL</button>\n        </form>\n      </section>\n      <section>\n        <h2>2. WFS Queue Routing</h2>\n        <form id=\"wfs-form\" data-testid=\"wfs-form\">\n          <label>Claim ID <input name=\"claimId\" data-testid=\"wfs-claim-id\" placeholder=\"CLM-1001\" required /></label>\n          <label>Target Queue <input name=\"assignedQueue\" data-testid=\"wfs-queue\" placeholder=\"UK-MOTOR-WFS-02\" required /></label>\n          <button type=\"submit\" data-testid=\"wfs-submit\">Route Claim</button>\n        </form>\n      </section>\n      <section>\n        <h2>3. FMS Financial Reserve & Settlement</h2>\n        <form id=\"fms-form\" data-testid=\"fms-form\">\n          <label>Claim ID <input name=\"claimId\" data-testid=\"fms-claim-id\" placeholder=\"CLM-1001\" required /></label>\n          <label>Reserve Amount (GBP) <input name=\"reserveAmountGbp\" type=\"number\" data-testid=\"fms-amount\" placeholder=\"2500\" required /></label>\n          <label><input name=\"settle\" type=\"checkbox\" data-testid=\"fms-settle\" style=\"width:auto;display:inline;\" /> Mark as Settled</label>\n          <button type=\"submit\" data-testid=\"fms-submit\">Update FMS Reserve</button>\n        </form>\n      </section>\n      <section>\n        <h2>Live Claims Ledger</h2>\n        <pre id=\"claims-output\" data-testid=\"claims-output\">Loading claims...</pre>\n      </section>\n    </main>\n    <script>\n      async function refreshClaims() {\n        const r = await fetch('/api/claims');\n        const data = await r.json();\n        document.getElementById('claims-output').textContent = JSON.stringify(data, null, 2);\n      }\n      document.getElementById('fnol-form').addEventListener('submit', async (e) => {\n        e.preventDefault();\n        const fd = new FormData(e.target);\n        await fetch('/api/claims/fnol', {\n          method: 'POST',\n          headers: { 'Content-Type': 'application/json' },\n          body: JSON.stringify(Object.fromEntries(fd))\n        });\n        e.target.reset();\n        await refreshClaims();\n      });\n      document.getElementById('wfs-form').addEventListener('submit', async (e) => {\n        e.preventDefault();\n        const fd = new FormData(e.target);\n        const id = fd.get('claimId');\n        await fetch('/api/claims/' + id + '/wfs/route', {\n          method: 'POST',\n          headers: { 'Content-Type': 'application/json' },\n          body: JSON.stringify({ assignedQueue: fd.get('assignedQueue') })\n        });\n        e.target.reset();\n        await refreshClaims();\n      });\n      document.getElementById('fms-form').addEventListener('submit', async (e) => {\n        e.preventDefault();\n        const fd = new FormData(e.target);\n        const id = fd.get('claimId');\n        await fetch('/api/claims/' + id + '/fms/reserve', {\n          method: 'POST',\n          headers: { 'Content-Type': 'application/json' },\n          body: JSON.stringify({\n            reserveAmountGbp: Number(fd.get('reserveAmountGbp')),\n            settle: fd.get('settle') === 'on'\n          })\n        });\n        e.target.reset();\n        await refreshClaims();\n      });\n      refreshClaims();\n    </script>\n  </body>\n</html>");
 });
 
 app.use('/api', claimsRouter);
 
 app.listen(port, () => {
-  console.log(`claims-fms-wfs-platform listening on http://localhost:${port}`);
+  console.log('claims-fms-wfs-platform listening on http://localhost:' + port);
 });
